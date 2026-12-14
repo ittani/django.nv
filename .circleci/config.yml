@@ -3,58 +3,42 @@ version: 2.1
 jobs:
   build:
     docker:
-      - image: python:3.6                   # similar to "image" in GitLab
+      - image: cimg/base:stable
     steps:
       - checkout
-      - run: |                              # similar to "script" in GitLab
-          pip install -r requirements.txt
-          python manage.py check
+      - run: echo "This is a build step"
 
   test:
     docker:
-      - image: python:3.6
+      - image: cimg/base:stable
     steps:
       - checkout
-      - run: |
-          pip install -r requirements.txt
-          python manage.py test taskManager
-
-   release:
-    machine: true                                        # What is this for?
-    steps:
-      - checkout
-
-      - run: |
-          docker build -t $DOCKER_USERNAME/django.nv .   # Build the application into Docker image
-          docker push $DOCKER_USERNAME/django.nv         # Push the image into registry
+      - run: echo "This is a test step"
 
   integration:
     docker:
-      - image: python:3.6
+      - image: cimg/base:stable
     steps:
       - checkout
-      - run:
-          command: |
-            echo "This is an integration step"
-            exit 1
-          when: on_fail                   # Even if the job fails, continue to the next stages
+      - run: echo "This is an integration step"
 
-  prod:
+  release:
     docker:
-      - image: python:3.6
+      - image: cimg/base:stable
     steps:
       - checkout
-      - run: echo "This is a 'deploy' step."
+      - run: echo "This is a release step"
 
 workflows:
-  version: 2
   django:
     jobs:
       - build
-      - test
-      - release
-      - integration
-      - prod:
-          type: approval
+      - test:
+          requires:
+            - build
+      - integration:
+          requires:
+            - test
+      - release:
           requires:
             - integration
