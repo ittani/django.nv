@@ -20,10 +20,7 @@ jobs:
       - image: cimg/base:stable
     steps:
       - checkout
-      - run:
-          command: |
-            echo "This is an integration step"
-            exit 1
+      - run: echo "This is an integration step"
 
   prod:
     docker:
